@@ -67,7 +67,9 @@ export function scanAsConvolution(p, xs) {
   }
   const L = xs.length
   const kernel = ltiKernel(p.a, /** @type {number} */ (p.dt), L, p.mode, p.lambda ?? 0.5)
-  return convolve(xs, kernel)
+  const gain = /** @type {number} */ (p.b) * /** @type {number} */ (p.c)
+  const d = p.d ?? 0
+  return convolve(xs, kernel).map((v, t) => gain * v + d * xs[t])
 }
 
 /**
@@ -134,10 +136,8 @@ export function chunkedScan(alphas, ws, chunkSize, h0) {
       for (let n = 0; n < N; n++) row[n] += decay * carry[n]
     }
     for (let ti = 0; ti < len; ti++) ys[start + ti] = Array.from(yLocal[ti])
-    // final state of the chunk becomes the next chunk's carry
-    const endDecay = Math.exp(logPrefix[len - 1])
-    const wLast = ws[end - 1]
-    for (let n = 0; n < N; n++) carry[n] = endDecay * carry[n] + wLast[n]
+    // final state of the chunk (all writes, correctly decayed) is the next carry
+    carry = yLocal[len - 1]
   }
   return { ys, finalState: Array.from(carry) }
 }
@@ -171,28 +171,23 @@ export function sequentialScanVec(alphas, ws, h0) {
  */
 export function associativePrefixScan(alphas, ws) {
   const L = alphas.length
-  // up-sweep: build a balanced binary tree of (alpha, w) pairs
   const A = alphas.slice()
   const W = ws.slice()
-  let n = L
+  // merge the segment ending at `left` into the segment ending at `right`
+  const combine = (left, right) => {
+    W[right] = A[right] * W[left] + W[right]
+    A[right] = A[left] * A[right]
+  }
+  // up-sweep: build a balanced binary tree of (alpha, w) pairs
   let stride = 1
-  while (stride < n) {
-    for (let i = 0; i + stride < n; i += 2 * stride) {
-      W[i + 2 * stride - 1] = A[i + 2 * stride - 1] * W[i + stride - 1] + W[i + 2 * stride - 1]
-      A[i + 2 * stride - 1] = A[i + stride - 1] * A[i + 2 * stride - 1]
-    }
-    stride *= 2
+  for (; stride < L; stride *= 2) {
+    for (let i = 2 * stride - 1; i < L; i += 2 * stride) combine(i - stride, i)
   }
-  // down-sweep: collect prefix values
-  const prefix = new Array(L)
-  let carryW = 0
-  let carryA = 1
-  for (let i = 0; i < L; i++) {
-    carryW = A[i] * carryW + W[i]
-    carryA = carryA * A[i]
-    prefix[i] = carryW
+  // down-sweep: complete the prefixes the up-sweep left partial
+  for (stride /= 2; stride >= 1; stride /= 2) {
+    for (let i = 3 * stride - 1; i < L; i += 2 * stride) combine(i - stride, i)
   }
-  return prefix
+  return W
 }
 
 export { decayAlpha, cumprod }

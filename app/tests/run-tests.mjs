@@ -117,7 +117,7 @@ section('selective.js — selectivity policy')
   const tokens = 'a1 b2 c , 3 d e'.split(' ')
   const full = buildSelectiveParams(tokens, { ablate: 0 })
   const ablated = buildSelectiveParams(tokens, { ablate: 1 })
-  const digitDt = full.dts[tokens.indexOf('1')]
+  const digitDt = full.dts[tokens.indexOf('3')]
   const commaDt = full.dts[tokens.indexOf(',')]
   check('store class gets smaller dt than ignore class', digitDt < commaDt, `${digitDt} vs ${commaDt}`)
   const allSame = new Set(ablated.dts.map((v) => v.toFixed(12))).size === 1

@@ -16,13 +16,15 @@ const ALLOW = new Set([
   '(MIT AND BSD-3-Clause)', '(MIT AND Zlib)', '(Unlicense OR MIT)', 'Unlicense',
   '(MIT OR WTFPL)', '(MIT AND MIT)', 'BlueOak-1.0.0', '(MIT OR BSD-3-Clause)',
 ])
+// Packages whose lockfile entry lacks a license field; verified from their LICENSE file.
+const VERIFIED = { 'node_modules/webgl-constants@1.1.1': 'MIT' }
 const violations = []
 for (const lockPath of process.argv.slice(2)) {
   const lock = JSON.parse(readFileSync(lockPath, 'utf8'))
   const root = lockPath.includes('app') ? 'app' : 'website'
   for (const [path, meta] of Object.entries(lock.packages || {})) {
     if (!path.startsWith('node_modules/') || meta.dev) continue
-    const lic = String(meta.license || 'UNKNOWN')
+    const lic = String(meta.license || VERIFIED[`${path}@${meta.version}`] || 'UNKNOWN')
     const ok = lic.split(' OR ').some((l) => ALLOW.has(l.trim())) || ALLOW.has(lic.trim())
     if (!ok) violations.push(`${root}: ${path} → ${lic}`)
   }

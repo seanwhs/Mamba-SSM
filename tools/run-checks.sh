@@ -55,7 +55,7 @@ if [ -d "$DIST" ]; then
   node "$ROOT/tools/checks/offline-fallback.mjs" "$DIST"
   check "offline fallback (no external fetches in app bundle)" "$?"
   [ -f "$DIST/app/index.html" ] && grep -q 'id="root"' "$DIST/app/index.html" && \
-    grep -rq "selectiveScan" "$DIST/app/assets" 2>/dev/null
+    grep -rq "scanAsConvolution: convolution view" "$DIST/app/assets" 2>/dev/null
   check "embedded app smoke (bundle present + core symbols)" "$?"
 else
   echo "SKIP  bundle checks (--dist not provided; run website build first)"

@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react'
 import { Plot, Slider, Segmented, Pill } from '../components/ui'
 import { scanSequential, scanAsConvolution, checkDuality, associativePrefixScan } from '../core/scan'
+import { stepScalar } from '../core/discretize'
 import { timeFn } from '../core/bench'
 
 type Mode = 'euler' | 'zoh' | 'trapezoid'
@@ -34,7 +35,13 @@ export default function DualityLab() {
       return null
     }
   }, [params, xs])
-  const prefix = useMemo(() => associativePrefixScan(Array(len).fill(Math.exp(a * dtv)), xs), [a, dtv, len, xs])
+  const prefix = useMemo(() => {
+    const { b, c, d, lambda } = params
+    // per-step write terms, then the same readout as the other two views
+    const ws = xs.map((x, t) => stepScalar(0, t ? b * xs[t - 1] : 0, b * x, a, dtv, mode, lambda))
+    const hs = associativePrefixScan(Array(len).fill(Math.exp(a * dtv)), ws)
+    return hs.map((h, t) => c * h + d * xs[t])
+  }, [params, a, dtv, mode, len, xs])
 
   const timings = useMemo(() => {
     const tSeq = timeFn(() => scanSequential(params, xs), 12, 2)

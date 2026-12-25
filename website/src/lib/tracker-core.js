@@ -119,7 +119,8 @@ export function importJson(json) {
   const parsed = JSON.parse(json)
   if (!parsed || typeof parsed !== 'object') throw new Error('invalid payload: not an object')
   if (parsed.version !== 1) throw new Error(`unsupported payload version: ${parsed.version}`)
-  const migrated = migrate(parsed)
+  const { exportedAt: _, ...payload } = parsed // export metadata, not progress
+  const migrated = migrate(payload)
   // timestamps must parse
   for (const bucket of [migrated.visited, migrated.labs, migrated.selfcheck]) {
     for (const v of Object.values(bucket)) {

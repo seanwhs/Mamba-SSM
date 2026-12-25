@@ -17,6 +17,12 @@ const ALLOW = [
   'https://fonts.gstatic.com',    // but built Tailwind is compiled CSS, so these
   'https://unpkg.com',            // should never appear; we still report count.
 ]
+// Strings that appear in bundles but are never fetched: XML namespaces, links in
+// library error messages, a clickable repo link, and a URL-parsing base.
+ALLOW.push(
+  'http://www.w3.org', 'http://localhost', 'https://react.dev', 'https://reactrouter.com',
+  'https://docs.pmnd.rs', 'https://github.com',
+)
 const offenders = []
 function scan(dir, rel) {
   for (const f of readdirSync(dir)) {

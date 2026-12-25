@@ -38,6 +38,7 @@ jobs:
           npm ci
           npm test
           npm run build
+          rm -rf ../website/public/app
           mkdir -p ../website/public/app
           cp -r dist/. ../website/public/app/
 

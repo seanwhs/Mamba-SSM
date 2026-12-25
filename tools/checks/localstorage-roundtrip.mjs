@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
-const path = new URL('../website/src/lib/tracker-core.js', import.meta.url).pathname
+const path = new URL('../../website/src/lib/tracker-core.js', import.meta.url).pathname
 const src = readFileSync(path, 'utf8')
 if (!src.includes("export const STORAGE_KEY")) {
   console.error('tracker-core.js not found at expected path')
