@@ -1,0 +1,20 @@
+# Node
+node_modules/
+*.tsbuildinfo
+
+# Build output
+dist/
+dev-dist/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Render scratch (never committed)
+/tmp/
